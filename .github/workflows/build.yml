@@ -23,7 +23,8 @@ jobs:
 
     env:
       PS5_PAYLOAD_SDK: /opt/ps5-payload-sdk
-      SDK_URL: ${{ vars.PS5_PAYLOAD_SDK_URL || 'https://github.com/ps5-payload-dev/sdk/releases/download/v0.43/ps5-payload-sdk.zip' }}
+      SDK_URL: ${{ vars.PS5_PAYLOAD_SDK_URL || 'https://github.com/ps5-payload-dev/sdk/releases/download/v0.50/ps5-payload-sdk.zip' }}
+      SDK_SHA256: ${{ vars.PS5_PAYLOAD_SDK_URL && vars.PS5_PAYLOAD_SDK_SHA256 || '2993a69e52fea04a32bf1753318fc60b3f918ab635bdf946870e7d1849557bb2' }}
       FW_VERSION: ${{ github.event.inputs.firmware || vars.PS5_FW_VERSION || '0x1360' }}
 
     steps:
@@ -42,6 +43,7 @@ jobs:
       - name: Install PS5 Payload SDK
         run: |
           wget -q -O /tmp/ps5-payload-sdk.zip "$SDK_URL"
+          printf '%s  %s\n' "$SDK_SHA256" /tmp/ps5-payload-sdk.zip | sha256sum --check
           sudo rm -rf "$PS5_PAYLOAD_SDK"
           sudo unzip -q /tmp/ps5-payload-sdk.zip -d /opt
           test -f "$PS5_PAYLOAD_SDK/toolchain/prospero.cmake"

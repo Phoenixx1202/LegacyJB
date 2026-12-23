@@ -29,14 +29,14 @@ bin/LegacyJB.bin
 - PS5 Payload SDK configured through `PS5_PAYLOAD_SDK`
 - The SDK CMake toolchain, normally located at `$PS5_PAYLOAD_SDK/toolchain/prospero.cmake`
 
-The project is configured and tested with PS5 Payload SDK `v0.43`.
+The default GitHub Actions build uses [PS5 Payload SDK v0.50](https://github.com/ps5-payload-dev/sdk/releases/tag/v0.50). Use the same release for local builds.
 
 ## Build on Linux or WSL
 
 Set the SDK path:
 
 ```bash
-export PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
+export PS5_PAYLOAD_SDK=$HOME/.local/opt/legacyjb/v0.50/ps5-payload-sdk
 ```
 
 Configure the project with Ninja:
@@ -67,29 +67,29 @@ The output files are written to `bin/`.
 
 ## Build from PowerShell with WSL
 
-Configure with Ninja:
+Run these commands from the repository root. Configure with Ninja:
 
 ```powershell
-wsl -e bash -lc "cd '/mnt/c/Projects/LegacyJB' && export PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk && cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_TOOLCHAIN_FILE=`$PS5_PAYLOAD_SDK/toolchain/prospero.cmake -DV_FW=0x320"
+wsl -e bash -lc "export PS5_PAYLOAD_SDK=`$HOME/.local/opt/legacyjb/v0.50/ps5-payload-sdk && cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_TOOLCHAIN_FILE=`$PS5_PAYLOAD_SDK/toolchain/prospero.cmake"
 ```
 
 If Ninja is not installed in WSL, use GNU Make:
 
 ```powershell
-wsl -e bash -lc "cd '/mnt/c/Projects/LegacyJB' && export PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk && cmake -S . -B build -G 'Unix Makefiles' -DCMAKE_BUILD_TYPE=Debug -DCMAKE_TOOLCHAIN_FILE=`$PS5_PAYLOAD_SDK/toolchain/prospero.cmake -DV_FW=0x320"
+wsl -e bash -lc "export PS5_PAYLOAD_SDK=`$HOME/.local/opt/legacyjb/v0.50/ps5-payload-sdk && cmake -S . -B build -G 'Unix Makefiles' -DCMAKE_BUILD_TYPE=Debug -DCMAKE_TOOLCHAIN_FILE=`$PS5_PAYLOAD_SDK/toolchain/prospero.cmake"
 ```
 
 Then build the payload:
 
 ```powershell
-wsl -e bash -lc "cd '/mnt/c/Projects/LegacyJB' && cmake --build build --target legacyjb -j`$(nproc)"
+wsl -e bash -lc "cmake --build build --target legacyjb -j`$(nproc)"
 ```
 
 ## Target firmware
 
 `V_FW` defines the `PS5_FW_VERSION` compatibility macro during compilation. The default value is `0x1360`.
 
-Kernel addresses are resolved at runtime by PS5 Payload SDK `v0.43`. SELF decryption includes pager-table mappings through firmware `13.60`, so one build can run across the firmware versions recognized by the SDK.
+The SDK resolves kernel addresses at runtime. LegacyJB's firmware mappings extend through `13.60`. Updating the SDK alone does not establish compatibility with newer firmware.
 
 Examples:
 
@@ -117,13 +117,13 @@ When started, the payload:
 
 The workflow at `.github/workflows/build.yml` builds the `legacyjb` target on GitHub.
 
-By default, it downloads PS5 Payload SDK `v0.43` from:
+By default, it downloads PS5 Payload SDK `v0.50` from:
 
 ```text
-https://github.com/ps5-payload-dev/sdk/releases/download/v0.43/ps5-payload-sdk.zip
+https://github.com/ps5-payload-dev/sdk/releases/download/v0.50/ps5-payload-sdk.zip
 ```
 
-To use another release, create a repository variable named `PS5_PAYLOAD_SDK_URL` containing the desired SDK ZIP URL.
+The workflow verifies the archive's SHA-256 checksum before extraction. To use another release, set the repository variables `PS5_PAYLOAD_SDK_URL` and `PS5_PAYLOAD_SDK_SHA256` to the ZIP URL and its SHA-256 digest.
 
 You can select the firmware in either of these ways:
 
@@ -139,7 +139,7 @@ After a successful build, the workflow publishes an artifact named `LegacyJB` co
 Set the variable before configuring CMake:
 
 ```bash
-export PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
+export PS5_PAYLOAD_SDK=$HOME/.local/opt/legacyjb/v0.50/ps5-payload-sdk
 ```
 
 ### `prospero.cmake` was not found
